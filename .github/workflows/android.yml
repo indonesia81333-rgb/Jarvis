@@ -63,9 +63,12 @@ jobs:
             exit 1
           fi
 
+      # Start the real build with a fresh log so a failure report only
+      # contains this run.
       - name: Build debug APK
         run: |
           set -o pipefail
+          : > build.log
           buildozer -v android debug 2>&1 | tee -a build.log
 
       - name: Upload APK
@@ -97,12 +100,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ -f build.log ]; then
+            sed 's/\x1b\[[0-9;]*[A-Za-z]//g' build.log | tr -d '\r' | grep -v '^#     ' | cut -c1-220 > clean.log
+          else
+            echo "No build.log: the failure happened before the build step." > clean.log
+          fi
           {
             echo "Build failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
             echo
-            echo "Last lines of the build log:"
+            echo "Lines mentioning errors (last 30):"
             echo '```'
-            if [ -f build.log ]; then tail -n 60 build.log | cut -c1-200; else echo "No build.log: the failure happened before the build step (system packages or Buildozer install)."; fi
+            grep -n -i -E "error|failed|exception|traceback|not found|no such|cannot|unable" clean.log | tail -n 30 || true
+            echo '```'
+            echo
+            echo "End of log (environment dump removed, last 60 lines):"
+            echo '```'
+            tail -n 60 clean.log
             echo '```'
           } > issue.md
           gh issue create --title "APK build failed (run ${{ github.run_number }})" --body-file issue.md
