@@ -46,10 +46,27 @@ jobs:
           python -m pip install --upgrade pip
           pip install buildozer "cython<3" virtualenv
 
+      # Buildozer picks the newest build-tools, which is currently a release
+      # candidate that cannot be installed, so "aidl" is never found. Let it
+      # download the SDK (this first run is expected to stop at the aidl check),
+      # then install a stable build-tools version before the real build.
+      - name: Bootstrap Android SDK with stable build-tools
+        run: |
+          set +o pipefail
+          buildozer -v android debug 2>&1 | tee build.log || true
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;34.0.0" > sdk-install.log 2>&1 || true
+          cat sdk-install.log >> build.log
+          if [ ! -d "$SDK/build-tools/34.0.0" ]; then
+            echo "build-tools 34.0.0 was not installed"
+            tail -n 40 sdk-install.log
+            exit 1
+          fi
+
       - name: Build debug APK
         run: |
           set -o pipefail
-          buildozer -v android debug 2>&1 | tee build.log
+          buildozer -v android debug 2>&1 | tee -a build.log
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -85,7 +102,7 @@ jobs:
             echo
             echo "Last lines of the build log:"
             echo '```'
-            if [ -f build.log ]; then tail -n 80 build.log; else echo "No build.log: the failure happened before the build step (system packages or Buildozer install)."; fi
+            if [ -f build.log ]; then tail -n 60 build.log | cut -c1-200; else echo "No build.log: the failure happened before the build step (system packages or Buildozer install)."; fi
             echo '```'
           } > issue.md
           gh issue create --title "APK build failed (run ${{ github.run_number }})" --body-file issue.md
