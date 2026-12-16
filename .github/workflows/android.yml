@@ -16,6 +16,7 @@ concurrency:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   apk:
@@ -72,3 +73,19 @@ jobs:
         with:
           name: build-log
           path: build.log
+          if-no-files-found: ignore
+
+      - name: Report failure as an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Build failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo
+            echo "Last lines of the build log:"
+            echo '```'
+            if [ -f build.log ]; then tail -n 80 build.log; else echo "No build.log: the failure happened before the build step (system packages or Buildozer install)."; fi
+            echo '```'
+          } > issue.md
+          gh issue create --title "APK build failed (run ${{ github.run_number }})" --body-file issue.md
