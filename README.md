@@ -25,14 +25,13 @@ Jarvis remembers your recent conversation between sessions. The last 40 messages
 
 `src/main.py` is a small Kivy app that reuses the same client and memory code. A phone cannot run Ollama, so the app connects to a computer on your network that does.
 
-**Build the APK**
+**Get the APK (automatic)**
 
-1. On GitHub, open the **Actions** tab, choose **Build Android APK**, and click **Run workflow**.
-2. Wait for it to finish (the first build can take 20-40 minutes).
-3. Download the `jarvis-apk` artifact from the finished run and unzip it.
-4. Copy the `.apk` to your phone and install it (allow installs from unknown sources). It is a debug-signed build, meant for personal use.
+GitHub builds the APK by itself whenever you push changes to `src/`, `buildozer.spec`, or the workflow file on `main`. You can also start a build manually from the **Actions** tab (**Build Android APK** → **Run workflow**).
 
-Pushing a tag that starts with `v` (for example `v0.1.0`) also runs the build.
+When a build succeeds, the APK is published on the **Releases** page of this repository. Open it on your phone, download the `.apk` file, and install it (allow installs from unknown sources). The first build can take 20-40 minutes. It is a debug-signed build, meant for personal use.
+
+Pushing a tag that starts with `v` (for example `v0.1.0`) publishes a regular, non-prerelease release.
 
 **Connect it to Ollama**
 
@@ -47,7 +46,7 @@ In the app, enter that computer's address (for example `http://192.168.1.20:1143
 ## Roadmap
 
 - [x] Persistent memory across sessions
-- [x] Android app and APK build
+- [x] Android app and automatic APK build
 - [ ] Tool use (files, shell, web)
 - [ ] Voice input and output
 - [ ] Config file and presets
