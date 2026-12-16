@@ -3,6 +3,11 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "buildozer.spec"
+      - ".github/workflows/android.yml"
     tags: ["v*"]
 
 jobs:
