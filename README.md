@@ -12,11 +12,18 @@ pip install -e .
 jarvis
 ```
 
-Type `/exit` to quit and `/reset` to clear the conversation.
+Type `/exit` to quit and `/reset` to clear the conversation and saved memory.
+
+## Memory
+
+Jarvis remembers your recent conversation between sessions. The last 40 messages are saved to `~/.jarvis/history.json` (set `JARVIS_HOME` to use a different folder). Everything stays on your machine.
+
+- `/reset` clears the chat and deletes the saved history.
+- `jarvis --no-memory` starts a session that neither loads nor saves history.
 
 ## Roadmap
 
-- [ ] Persistent memory across sessions
+- [x] Persistent memory across sessions
 - [ ] Tool use (files, shell, web)
 - [ ] Voice input and output
 - [ ] Config file and presets
